@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Free AI Image Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      body { margin: 0; padding: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module">
+      import React, { useState } from "https://esm.sh/react@18";
+      import ReactDOM from "https://esm.sh/react-dom@18/client";
+
+      function App() {
+        const [prompt, setPrompt] = useState("");
+        const [images, setImages] = useState([]);
+        const [loading, setLoading] = useState(false);
+        const [count, setCount] = useState(1);
+
+        const generate = async () => {
+          if (!prompt.trim()) {
+            alert("Please enter a description");
+            return;
+          }
+          setLoading(true);
+          const newImages = [];
+          for (let i = 0; i < count; i++) {
+            const seed = Math.floor(Math.random() * 1000000);
+            const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?seed=${seed}&width=1024&height=1024&nologo=true`;
+            newImages.push({
+              id: Date.now() + i,
+              url,
+              prompt,
+              timestamp: new Date().toLocaleString(),
+            });
+          }
+          setImages([...newImages, ...images]);
+          setLoading(false);
+        };
+
+        const download = async (url, idx) => {
+          const response = await fetch(url);
+          const blob = await response.blob();
+          const link = document.createElement("a");
+          link.href = URL.createObjectURL(blob);
+          link.download = `image-${idx}.png`;
+          link.click();
+        };
+
+        return React.createElement(
+          "div",
+          { className: "min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-pink-50 p-4 md:p-8" },
+          React.createElement(
+            "div",
+            { className: "max-w-6xl mx-auto" },
+            React.createElement(
+              "div",
+              { className: "text-center mb-8" },
+              React.createElement(
+                "h1",
+                { className: "text-5xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent mb-3" },
+                "✨ AI Image Generator"
+              ),
+              React.createElement(
+                "p",
+                { className: "text-gray-600 text-lg" },
+                "Transform your ideas into stunning images - 100% Free, No API key needed"
+              )
+            ),
+            React.createElement(
+              "div",
+              { className: "bg-white rounded-2xl shadow-xl p-8 mb-8" },
+              React.createElement("textarea", {
+                value: prompt,
+                onChange: (e) => setPrompt(e.target.value),
+                placeholder: "Describe your image... (e.g., A serene mountain landscape at sunset)",
+                className: "w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-purple-500 focus:outline-none mb-4",
+                rows: 4,
+              }),
+              React.createElement(
+                "div",
+                { className: "flex gap-4 mb-4" },
+                React.createElement(
+                  "select",
+                  {
+                    value: count,
+                    onChange: (e) => setCount(Number(e.target.value)),
+                    className: "px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-purple-500 focus:outline-none",
+                  },
+                  React.createElement("option", { value: 1 }, "1 image"),
+                  React.createElement("option", { value: 2 }, "2 images"),
+                  React.createElement("option", { value: 3 }, "3 images"),
+                  React.createElement("option", { value: 4 }, "4 images")
+                ),
+                React.createElement(
+                  "button",
+                  {
+                    onClick: generate,
+                    disabled: loading || !prompt.trim(),
+                    className: "flex-1 px-8 py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold rounded-xl hover:from-purple-700 hover:to-pink-700 disabled:opacity-50",
+                  },
+                  loading ? "⏳ Generating..." : "✨ Generate"
+                )
+              ),
+              React.createElement(
+                "div",
+                { className: "p-4 bg-purple-50 rounded-xl" },
+                React.createElement(
+                  "p",
+                  { className: "text-sm text-purple-900" },
+                  "💡 Tip: Be specific! Include style, mood, colors, and quality details."
+                )
+              )
+            ),
+            images.length > 0 &&
+              React.createElement(
+                "div",
+                {
+                  className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6",
+                },
+                images.map((img, i) =>
+                  React.createElement(
+                    "div",
+                    {
+                      key: img.id,
+                      className: "bg-white rounded-xl shadow-lg overflow-hidden",
+                    },
+                    React.createElement("img", {
+                      src: img.url,
+                      alt: img.prompt,
+                      className: "w-full aspect-square object-cover",
+                    }),
+                    React.createElement(
+                      "div",
+                      { className: "p-4" },
+                      React.createElement(
+                        "p",
+                        { className: "text-sm text-gray-600 mb-3 line-clamp-2" },
+                        img.prompt
+                      ),
+                      React.createElement(
+                        "button",
+                        {
+                          onClick: () => download(img.url, i),
+                          className: "w-full px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700",
+                        },
+                        "⬇️ Download"
+                      )
+                    )
+                  )
+                )
+              )
+          )
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(
+        React.createElement(App)
+      );
+    </script>
+  </body>
+</html>
